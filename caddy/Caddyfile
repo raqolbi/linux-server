@@ -1,0 +1,11 @@
+# Caddy is the only container the internet can reach. It gets the HTTPS
+# certificates by itself and passes each address on to its app.
+{$NOTES_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy notebook:3000
+}
+
+{$SCORES_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy scoreboard:8080
+}

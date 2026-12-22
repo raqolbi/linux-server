@@ -1,0 +1,55 @@
+# Everything that runs on the server: `docker compose up -d` starts it.
+services:
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      NOTES_DOMAIN: ${NOTES_DOMAIN:?}
+      SCORES_DOMAIN: ${SCORES_DOMAIN:?}
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+
+  notebook:
+    build: ./notebook
+    restart: unless-stopped
+    environment:
+      ORIGIN: https://${NOTES_DOMAIN:?}
+      ADDRESS_HEADER: X-Forwarded-For
+      XFF_DEPTH: 1
+    volumes:
+      - notebook-data:/data
+
+  scoreboard:
+    build: ./scoreboard
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://scoreboard:${POSTGRES_PASSWORD:?}@db:5432/scoreboard?sslmode=disable
+      SCOREBOARD_ADDR: ":8080"
+      SCOREBOARD_TRUST_PROXY: "true"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: scoreboard
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      POSTGRES_DB: scoreboard
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U scoreboard"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+
+volumes:
+  caddy-data:
+  notebook-data:
+  pgdata:
