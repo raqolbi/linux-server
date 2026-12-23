@@ -1,0 +1,15 @@
+services:
+  notebook:
+    build: ./notebook
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      ORIGIN: https://${NOTES_DOMAIN:?}
+      ADDRESS_HEADER: X-Forwarded-For
+      XFF_DEPTH: 1
+    volumes:
+      - notebook-data:/data
+
+volumes:
+  notebook-data:
