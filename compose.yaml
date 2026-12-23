@@ -14,11 +14,8 @@ services:
       - caddy-data:/data
 
   notebook:
-    image: notebook:${NOTEBOOK_VERSION:?}
-    build:
-      context: ./notebook
-      args:
-        VERSION: ${NOTEBOOK_VERSION:?}
+    image: ghcr.io/raqolbi/linux-server-notebook:${TAG:-latest}
+    build: ./notebook
     restart: unless-stopped
     environment:
       ORIGIN: https://${NOTES_DOMAIN:?}
@@ -28,11 +25,8 @@ services:
       - notebook-data:/data
 
   scoreboard:
-    image: scoreboard:${SCOREBOARD_VERSION:?}
-    build:
-      context: ./scoreboard
-      args:
-        VERSION: ${SCOREBOARD_VERSION:?}
+    image: ghcr.io/raqolbi/linux-server-scoreboard:${TAG:-latest}
+    build: ./scoreboard
     restart: unless-stopped
     environment:
       DATABASE_URL: postgres://scoreboard:${POSTGRES_PASSWORD:?}@db:5432/scoreboard?sslmode=disable
