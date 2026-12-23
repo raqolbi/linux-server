@@ -2,7 +2,7 @@
 # Looks at the server and speaks up when something needs attention. A systemd
 # timer runs it every ten minutes; it only sends a message when the news changes.
 set -uo pipefail
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/.." || exit 1
 set -a
 source .env
 set +a
