@@ -16,14 +16,15 @@ answer() {
 	return 1
 }
 
+# Joined with && because "set -e" does not work inside a function that is
+# called from an if.
 switch_to() {
-	git checkout --quiet --detach "$1"
-	sed -i '/^TAG=/d' .env
-	echo "TAG=$1" >> .env
-	docker compose pull --quiet notebook scoreboard
-	docker compose up -d --no-build --quiet-pull
-	docker compose exec -T caddy caddy reload --config /etc/caddy/Caddyfile 2>/dev/null
-	answer
+	git checkout --quiet --detach "$1" &&
+		sed -i '/^TAG=/d' .env &&
+		echo "TAG=$1" >> .env &&
+		docker compose up -d --no-build &&
+		docker compose exec -T caddy caddy reload --config /etc/caddy/Caddyfile 2>/dev/null &&
+		answer
 }
 
 main() {
@@ -34,6 +35,8 @@ main() {
 	fi
 	old=$(git rev-parse HEAD)
 	git fetch --quiet origin main
+	# When an image is missing, this stops the script before anything changes.
+	TAG=$new docker compose pull --quiet notebook scoreboard
 
 	if switch_to "$new"; then
 		echo "now running $new"
