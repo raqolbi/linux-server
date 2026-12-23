@@ -10,10 +10,11 @@ services:
       NOTES_DOMAIN: ${NOTES_DOMAIN:?}
       SCORES_DOMAIN: ${SCORES_DOMAIN:?}
     volumes:
-      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./caddy:/etc/caddy:ro
       - caddy-data:/data
 
   notebook:
+    image: ghcr.io/raqolbi/linux-server-notebook:${TAG:-latest}
     build: ./notebook
     restart: unless-stopped
     environment:
@@ -24,6 +25,7 @@ services:
       - notebook-data:/data
 
   scoreboard:
+    image: ghcr.io/raqolbi/linux-server-scoreboard:${TAG:-latest}
     build: ./scoreboard
     restart: unless-stopped
     environment:
