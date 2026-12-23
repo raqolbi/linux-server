@@ -1,11 +1,13 @@
-scores.internal {
+# Caddy is the only container the internet can reach. It gets the HTTPS
+# certificates by itself and passes each address on to its app.
+{$NOTES_DOMAIN} {
 	encode zstd gzip
-	reverse_proxy 127.0.0.1:8080
+	reverse_proxy notebook:3000
 	log
 }
 
-notes.internal {
+{$SCORES_DOMAIN} {
 	encode zstd gzip
-	reverse_proxy 127.0.0.1:3000
+	reverse_proxy scoreboard:8080
 	log
 }
