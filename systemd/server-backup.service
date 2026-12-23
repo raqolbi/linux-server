@@ -1,0 +1,9 @@
+[Unit]
+Description=Back up both databases
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+User=ubuntu
+ExecStart=/home/ubuntu/server/scripts/backup.sh
