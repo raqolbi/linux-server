@@ -1,6 +1,7 @@
 # The scoreboard API from the Go series.
 FROM golang:1.27-alpine AS build
-ADD https://github.com/raqolbi/go-scoreboard.git#part-23 /src
+ARG VERSION=part-23
+ADD https://github.com/raqolbi/go-scoreboard.git#${VERSION} /src
 WORKDIR /src
 RUN CGO_ENABLED=0 go build -trimpath -o /server ./cmd/scoreboard-server
 

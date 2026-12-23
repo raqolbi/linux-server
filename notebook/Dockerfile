@@ -1,6 +1,7 @@
 # The Notebook app from the SvelteKit Full-Stack series.
 FROM node:24-slim AS build
-ADD https://github.com/raqolbi/sveltekit-notebook.git#part-18 /src
+ARG VERSION=part-18
+ADD https://github.com/raqolbi/sveltekit-notebook.git#${VERSION} /src
 WORKDIR /src
 RUN npm ci --ignore-scripts && npm run build
 
